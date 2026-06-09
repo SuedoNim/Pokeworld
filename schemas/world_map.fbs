@@ -1,0 +1,39 @@
+namespace GameEngine.Map;
+
+enum RegionType : byte { Kanto = 0, Johto = 1, Hoenn = 2, Sinnoh = 3, Unova = 4, Kalos = 5, Alola = 6, Galar = 7, Hisui = 8, Paldea = 9 }
+enum EnvironmentType : byte { OverworldCity = 0, OverworldRoute = 1, IndoorHouse = 2, DungeonLayer = 3 }
+
+table WarpGateway {
+  trigger_local_tile_x:ubyte;
+  trigger_local_tile_y:ubyte;
+  destination_region:RegionType;
+  destination_node_id:ushort;   // Target City, Route, or Dungeon ID
+  destination_chunk_x:byte;     // Target entrance anchor coordinates
+  destination_chunk_y:byte;
+  destination_local_x:ubyte;
+  destination_local_y:ubyte;
+}
+
+table Layer {
+  // Run-Length Encoded (RLE) byte sequence strings: [Count, TileID]
+  rle_tile_data:[ubyte];
+}
+
+table MapChunk {
+  chunk_x:byte;                 // Localized grid position offset inside the node matrix
+  chunk_y:byte;
+  layers:[Layer];               // Ground, Fringe (Overlays), and Collision layers
+  gateways:[WarpGateway];       // Interactive doors, cavern stairs, and boundary paths
+}
+
+table MapNode {
+  node_id:ushort;               // Unique Identifier matching canonical specifications
+  node_name:string;
+  region:RegionType;
+  environment:EnvironmentType;
+  chunk_width:ubyte;            // Scale of the partitioned terrain section
+  chunk_height:ubyte;
+  chunks:[MapChunk];            // Continuous matrix arrays handled by the streamer
+}
+
+root_type MapNode;
